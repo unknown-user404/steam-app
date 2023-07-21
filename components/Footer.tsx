@@ -4,7 +4,7 @@ export default function Footer(props: any) {
   const test ="tesutodayon"
   return (
   <footer >
-  <p>Footerだよん{props.description}</p>
+  <p>Footerで遊んでみるよん、→はプロップスだよん　{props.description}</p>
   </footer>
   )
 }
