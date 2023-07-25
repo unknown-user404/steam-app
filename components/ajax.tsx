@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 
 const AjaxTest = () => {
-  const [apiData, setApiData] = useState(null);
+  const [apiData, setApiData] = useState<ProductData | null>(null);
   const [inputUrl, setInputUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
