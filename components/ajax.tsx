@@ -55,11 +55,11 @@ const AjaxTest = () => {
 
       {apiData ? (
         <>
-        {/*
           <pre>{JSON.stringify(apiData, null, 2)}</pre>
-        */}
-        <div>
 
+
+        {/*
+        <div>
         {apiData.product.response.games.map((item, index) => (
           <li key={index} className="mt-3">
           <div><h3 className="text-xl font-semibold">{item.name}</h3></div>
@@ -70,6 +70,7 @@ const AjaxTest = () => {
         ))}
           {apiData.product.response.game_count}
         </div>
+        */}
         </>
       ) : (
         <div>No data to display</div>
