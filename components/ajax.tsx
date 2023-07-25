@@ -11,6 +11,7 @@ interface Game {
 }
 
 interface ProductData {
+  user:any;
   product:{
   response: {
     games: Game[];
@@ -66,6 +67,9 @@ const AjaxTest = () => {
       {apiData ? (
         <>
         {/* */}
+        <h2>
+        <img src={apiData.user.response.players[0].avatarmedium} alt="Game" />
+        {apiData.user.response.players[0].personaname}さんのゲーム</h2>
         <h2>持ってるげーむ数{apiData.product.response.game_count}</h2>
 
         <div style={{ display: 'flex', flexWrap: 'wrap',alignItems:'baseline',}}>
