@@ -1,6 +1,20 @@
 'use client';
 import { useState, useEffect } from 'react';
 
+interface Game {
+  id: number;
+  name: string;
+  // 他のプロパティもここに追加
+}
+
+interface ProductData {
+  response: {
+    games: Game[];
+    // 他のプロパティもここに追加
+  };
+  // 他のプロパティもここに追加
+}
+
 const AjaxTest = () => {
   const [apiData, setApiData] = useState<ProductData | null>(null);
   const [inputUrl, setInputUrl] = useState('');
