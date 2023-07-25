@@ -3,7 +3,7 @@ import { useState } from 'react';
 const Input = () => {
   const [steamid, setSteamid] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     // サーバーサイドにIDを送信する処理を実装する
     // 例えば、fetchやaxiosを使ってPOSTリクエストを送信するなど
