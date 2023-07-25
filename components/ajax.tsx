@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 
 interface Game {
   id: number;
+  appid: number;
   name: string;
   // 他のプロパティもここに追加
 }
