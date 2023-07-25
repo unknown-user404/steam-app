@@ -5,6 +5,8 @@ interface Game {
   id: number;
   appid: number;
   name: string;
+  playtime_forever:number;
+  rtime_last_played:number;
   // 他のプロパティもここに追加
 }
 
@@ -48,6 +50,8 @@ const AjaxTest = () => {
   // データがロードされた後の表示
   return (
     <div>
+
+    <div className="mb-10 text-center">
       <form onSubmit={handleSubmit}>
         <input
           type="text"
@@ -56,25 +60,30 @@ const AjaxTest = () => {
         />
         <button type="submit">Submit</button>
       </form>
+    </div>
+
 
       {apiData ? (
         <>
+        {/* */}
+        <h2>持ってるげーむ数{apiData.product.response.game_count}</h2>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap',alignItems:'baseline',}}>
+        {apiData.product.response.games.map((item, index) => (
+          <div key={index} className="" style={{ width: '',display: 'flex', flexWrap: 'wrap',height:'250px',margin:'5px 3px',backgroundColor:'#8b9ebb',color:'#ffffff' }}>
+          <div></div>
+          <div style={{width:'230px'}}>
+          <img style={{width:'230px',height:'107.5px'}} src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`} alt="Game" />
+          <h3 className="text-xl font-bold" style={{height:'86px',}}>{item.name}</h3>
+          <p className="font-semibold">プレイ時間</p>
+          <p>{(item.playtime_forever / 60).toFixed(1)}時間</p>
+          </div>
+          </div>
+        ))}
+        </div>
+
           <pre>{JSON.stringify(apiData, null, 2)}</pre>
 
-
-        {/*
-        */}
-        <div>
-        {apiData.product.response.games.map((item, index) => (
-          <li key={index} className="mt-3">
-          <div><h3 className="text-xl font-semibold">{item.name}</h3></div>
-          <div>
-          <img src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`} alt="Game" />
-          </div>
-          </li>
-        ))}
-          {apiData.product.response.game_count}
-        </div>
         </>
       ) : (
         <div>No data to display</div>
