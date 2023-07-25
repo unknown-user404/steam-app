@@ -10,7 +10,7 @@ const AjaxTest = () => {
     event.preventDefault();
     setIsLoading(true);
 
-    fetch(inputUrl)
+    fetch("http://localhost:3000/api/getMembers?id="+inputUrl)
       .then((response) => response.json())
       .then((data) => {
         setApiData(data);
@@ -40,7 +40,23 @@ const AjaxTest = () => {
       </form>
 
       {apiData ? (
-        <pre>{JSON.stringify(apiData, null, 2)}</pre>
+        <>
+        {/*
+          <pre>{JSON.stringify(apiData, null, 2)}</pre>
+        */}
+        <div>
+
+        {apiData.product.response.games.map((item, index) => (
+          <li key={index} className="mt-3">
+          <div><h3 className="text-xl font-semibold">{item.name}</h3></div>
+          <div>
+          <img src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`} alt="Game" />
+          </div>
+          </li>
+        ))}
+          {apiData.product.response.game_count}
+        </div>
+        </>
       ) : (
         <div>No data to display</div>
       )}

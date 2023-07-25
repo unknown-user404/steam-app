@@ -1,10 +1,10 @@
 import Image from 'next/image'
 
 export default function Footer(props: any) {
-  const test ="tesutodayon"
+  const test ="tesutodayon"+props.description
   return (
   <footer >
-  <p>Footerで遊んでみるよん、→はプロップスだよん　{props.description}</p>
+  <p>Footerで遊んでみるよん、→はプロップスだよん　{test}</p>
   </footer>
   )
 }
