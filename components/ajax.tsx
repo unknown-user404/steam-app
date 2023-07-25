@@ -24,7 +24,7 @@ const AjaxTest = () => {
     event.preventDefault();
     setIsLoading(true);
 
-    fetch("http://localhost:3000/api/getMembers?id="+inputUrl)
+    fetch("api/getMembers?id="+inputUrl)
       .then((response) => response.json())
       .then((data) => {
         setApiData(data);
