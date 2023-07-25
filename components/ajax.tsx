@@ -8,10 +8,13 @@ interface Game {
 }
 
 interface ProductData {
+  product:{
   response: {
     games: Game[];
+    game_count:any;
     // 他のプロパティもここに追加
   };
+  }
   // 他のプロパティもここに追加
 }
 
@@ -59,6 +62,7 @@ const AjaxTest = () => {
 
 
         {/*
+        */}
         <div>
         {apiData.product.response.games.map((item, index) => (
           <li key={index} className="mt-3">
@@ -70,7 +74,6 @@ const AjaxTest = () => {
         ))}
           {apiData.product.response.game_count}
         </div>
-        */}
         </>
       ) : (
         <div>No data to display</div>
