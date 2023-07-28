@@ -23,7 +23,7 @@ interface ProductData {
 }
 
 //マウスホバー時の挙動
-const handleMouseEnter = (e) => {
+const handleMouseEnter = (e: any) => {
   // マウスが要素に入った時の処理
   e.currentTarget.children[1].style.height = 'auto';
   e.currentTarget.children[1].style.opacity = '1';
@@ -33,7 +33,7 @@ const handleMouseEnter = (e) => {
   e.currentTarget.style.border = '6px 6px 6px 0px rgba(0, 0, 0, 0.45)';
 };
 
-const handleMouseLeave = (e) => {
+const handleMouseLeave = (e: any) => {
   // マウスが要素から離れた時の処理
   e.currentTarget.children[1].style.height = 'auto';
   e.currentTarget.children[1].style.opacity = '0';
@@ -95,7 +95,7 @@ const AjaxTest = () => {
 
         <div style={{ display: 'flex', flexWrap: 'wrap',alignItems:'baseline',}}>
           {apiData.product.response.games.map((item, index) => (
-            <div onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} key={index} className="tooltip" style={{ alignSelf: 'normal',position:'relative',transition:'500ms ease-in-out', width: '',display: 'flex', flexWrap: 'wrap',width:'230px',margin:'5px 3px',backgroundColor:'#8b9ebb',color:'#ffffff' }}>
+            <div onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} key={index} className="tooltip" style={{ alignSelf: 'normal',position:'relative',transition:'500ms ease-in-out', display: 'flex', flexWrap: 'wrap',width:'230px',margin:'5px 3px',backgroundColor:'#8b9ebb',color:'#ffffff' }}>
               <div className="test w-full" style={{}}>
               <img src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`} alt={item.name} />
               </div>
