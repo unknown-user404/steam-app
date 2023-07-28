@@ -22,6 +22,27 @@ interface ProductData {
   // 他のプロパティもここに追加
 }
 
+//マウスホバー時の挙動
+const handleMouseEnter = (e) => {
+  // マウスが要素に入った時の処理
+  e.currentTarget.children[1].style.height = 'auto';
+  e.currentTarget.children[1].style.opacity = '1';
+  e.currentTarget.children[1].style.transform = 'scaleY(1.1)';
+  e.currentTarget.style.transform = 'scale(1.1)';
+  e.currentTarget.style.zIndex = '10';
+  e.currentTarget.style.border = '6px 6px 6px 0px rgba(0, 0, 0, 0.45)';
+};
+
+const handleMouseLeave = (e) => {
+  // マウスが要素から離れた時の処理
+  e.currentTarget.children[1].style.height = 'auto';
+  e.currentTarget.children[1].style.opacity = '0';
+  e.currentTarget.children[1].style.transform = 'scaleY(0)';
+  e.currentTarget.style.transform = 'scale(1)';
+  e.currentTarget.style.zIndex = '0';
+  e.currentTarget.style.boxShadow = 'inherit';
+};
+
 const AjaxTest = () => {
   const [apiData, setApiData] = useState<ProductData | null>(null);
   const [inputUrl, setInputUrl] = useState('');
@@ -73,17 +94,28 @@ const AjaxTest = () => {
         <h2>持ってるげーむ数{apiData.product.response.game_count}</h2>
 
         <div style={{ display: 'flex', flexWrap: 'wrap',alignItems:'baseline',}}>
-        {apiData.product.response.games.map((item, index) => (
-          <div key={index} className="" style={{ width: '',display: 'flex', flexWrap: 'wrap',height:'250px',margin:'5px 3px',backgroundColor:'#8b9ebb',color:'#ffffff' }}>
-          <div></div>
-          <div style={{width:'230px'}}>
-          <img style={{width:'230px',height:'107.5px'}} src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`} alt="Game" />
-          <h3 className="text-xl font-bold" style={{height:'86px',}}>{item.name}</h3>
-          <p className="font-semibold">プレイ時間</p>
-          <p>{(item.playtime_forever / 60).toFixed(1)}時間</p>
-          </div>
-          </div>
-        ))}
+          {apiData.product.response.games.map((item, index) => (
+            <div onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} key={index} className="tooltip" style={{ alignSelf: 'normal',position:'relative',transition:'500ms ease-in-out', width: '',display: 'flex', flexWrap: 'wrap',width:'230px',margin:'5px 3px',backgroundColor:'#8b9ebb',color:'#ffffff' }}>
+              <div className="test w-full" style={{}}>
+              <img src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`} alt={item.name} />
+              </div>
+              <div className="w-full" style={{height: 'auto',
+              position: 'absolute',
+              top: '100%',
+              zIndex: '0',
+              backgroundColor: '#333',
+              opacity:'0',
+              transition:'500ms ease-in-out',
+              transform:'scaleY(0)',
+              transformOrigin: 'top',}}>
+              <div style={{transition:'0',}}>
+              <h3 className="text-xl font-bold" style={{height:'86px',}}>{item.name}</h3>
+              <p className="font-semibold">プレイ時間</p>
+              <p>{(item.playtime_forever / 60).toFixed(1)}時間</p>
+              </div>
+              </div>
+            </div>
+          ))}
         </div>
 
           <pre>{JSON.stringify(apiData, null, 2)}</pre>
