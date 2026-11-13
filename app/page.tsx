@@ -41,7 +41,7 @@ export default function Home() {
       </div>
       <div className={'relative mb-5'}>
       <img src="/header.jpg" width={'50%'} className="m-auto" />
-      <h2 className={`text-3xl font-semibold`} style={{ position: 'absolute', top: '45%',left:'calc(50% - 105px)',color:"#ffffff", backgroundColor:'rgba(0,0,0,0.75)'}}>快傑蒸気調査団</h2>
+      <h2 className={`text-3xl font-semibold`} style={{ position: 'absolute', top: '45%',left:'calc(50% - 90px)',color:"#ffffff", backgroundColor:'rgba(0,0,0,0.75)'}}>steam発見君</h2>
       </div>
       <AjaxTest />
       <Main />

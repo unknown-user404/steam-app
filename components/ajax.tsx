@@ -95,7 +95,7 @@ const AjaxTest = () => {
 
         <div style={{ display: 'flex', flexWrap: 'wrap',alignItems:'baseline',}}>
           {apiData.product.response.games.map((item, index) => (
-            <div onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} key={index} className="tooltip" style={{ alignSelf: 'normal',position:'relative',transition:'500ms ease-in-out', display: 'flex', flexWrap: 'wrap',width:'230px',margin:'5px 3px',backgroundColor:'#8b9ebb',color:'#ffffff' }}>
+            <div onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} key={index} className="tooltip" style={{ alignSelf: 'normal',position:'relative',transition:'500ms ease-in-out',    display: 'flex', flexWrap: 'wrap',width:'230px',margin:'5px 3px',backgroundColor:'#8b9ebb',color:'#ffffff' }}>
               <div className="test w-full" style={{}}>
               <img src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`} alt={item.name} />
               </div>
