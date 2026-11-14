@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import { useState, useEffect } from 'react';
 
 interface Game {
@@ -22,31 +23,11 @@ interface ProductData {
   // 他のプロパティもここに追加
 }
 
-//マウスホバー時の挙動
-const handleMouseEnter = (e: any) => {
-  // マウスが要素に入った時の処理
-  e.currentTarget.children[1].style.height = 'auto';
-  e.currentTarget.children[1].style.opacity = '1';
-  e.currentTarget.children[1].style.transform = 'scaleY(1.1)';
-  e.currentTarget.style.transform = 'scale(1.1)';
-  e.currentTarget.style.zIndex = '10';
-  e.currentTarget.style.border = '6px 6px 6px 0px rgba(0, 0, 0, 0.45)';
-};
-
-const handleMouseLeave = (e: any) => {
-  // マウスが要素から離れた時の処理
-  e.currentTarget.children[1].style.height = 'auto';
-  e.currentTarget.children[1].style.opacity = '0';
-  e.currentTarget.children[1].style.transform = 'scaleY(0)';
-  e.currentTarget.style.transform = 'scale(1)';
-  e.currentTarget.style.zIndex = '0';
-  e.currentTarget.style.boxShadow = 'inherit';
-};
-
 const AjaxTest = () => {
   const [apiData, setApiData] = useState<ProductData | null>(null);
   const [inputUrl, setInputUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [openGameId, setOpenGameId] = useState<number | null>(null);
 
   const handleSubmit = (event: any) => {
     event.preventDefault();
@@ -93,7 +74,7 @@ const AjaxTest = () => {
         {/* */}
         {player ? (
           <h2>
-            <img src={player.avatarmedium} alt="" />
+            <Image src={player.avatarmedium} alt={`${player.personaname}のプロフィール画像`} width={64} height={64} />
             {player.personaname}さんのゲーム
           </h2>
         ) : (
@@ -106,19 +87,67 @@ const AjaxTest = () => {
           <p>表示できるゲームはありません。</p>
         ) : (
           <div style={{ display: 'flex', flexWrap: 'wrap',alignItems:'baseline',}}>
-          {games.map((item, index) => (
-            <div onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} key={index} className="tooltip" style={{ alignSelf: 'normal',position:'relative',transition:'500ms ease-in-out',    display: 'flex', flexWrap: 'wrap',width:'230px',margin:'5px 3px',backgroundColor:'#8b9ebb',color:'#ffffff' }}>
+          {games.map((item) => {
+            const isOpen = openGameId === item.appid;
+
+            return (
+            <div
+              key={item.appid}
+              className="tooltip"
+              role="button"
+              tabIndex={0}
+              aria-expanded={isOpen}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== 'touch') setOpenGameId(item.appid);
+              }}
+              onPointerLeave={(event) => {
+                if (event.pointerType !== 'touch') {
+                  setOpenGameId((current) => current === item.appid ? null : current);
+                }
+              }}
+              onPointerUp={(event) => {
+                if (event.pointerType === 'touch') {
+                  setOpenGameId((current) => current === item.appid ? null : item.appid);
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  setOpenGameId((current) => current === item.appid ? null : item.appid);
+                }
+              }}
+              style={{
+                alignSelf: 'normal',
+                position: 'relative',
+                transition: '500ms ease-in-out',
+                display: 'flex',
+                flexWrap: 'wrap',
+                width: '230px',
+                margin: '5px 3px',
+                backgroundColor: '#8b9ebb',
+                color: '#ffffff',
+                transform: isOpen ? 'scale(1.1)' : 'scale(1)',
+                zIndex: isOpen ? 10 : 0
+              }}
+            >
               <div className="test w-full" style={{}}>
-              <img src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`} alt={item.name} />
+              <Image
+                src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`}
+                alt={item.name}
+                width={460}
+                height={215}
+                sizes="230px"
+                className="w-full"
+              />
               </div>
               <div className="w-full" style={{height: 'auto',
               position: 'absolute',
               top: '100%',
-              zIndex: '0',
+              zIndex: isOpen ? 10 : 0,
               backgroundColor: '#333',
-              opacity:'0',
+              opacity: isOpen ? '1' : '0',
               transition:'500ms ease-in-out',
-              transform:'scaleY(0)',
+              transform: isOpen ? 'scaleY(1.1)' : 'scaleY(0)',
               transformOrigin: 'top',}}>
               <div style={{transition:'0',}}>
               <h3 className="text-xl font-bold" style={{height:'86px',}}>{item.name}</h3>
@@ -127,7 +156,8 @@ const AjaxTest = () => {
               </div>
               </div>
             </div>
-          ))}
+          );
+        })}
         </div>
         )}
 
