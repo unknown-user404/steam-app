@@ -70,6 +70,9 @@ const AjaxTest = () => {
   }
 
   // データがロードされた後の表示
+  const player = apiData?.user?.response?.players?.[0];
+  const games = apiData?.product?.response?.games;
+
   return (
     <div>
 
@@ -88,13 +91,22 @@ const AjaxTest = () => {
       {apiData ? (
         <>
         {/* */}
-        <h2>
-        <img src={apiData.user.response.players[0].avatarmedium} alt="Game" />
-        {apiData.user.response.players[0].personaname}さんのゲーム</h2>
-        <h2>持ってるげーむ数{apiData.product.response.game_count}</h2>
+        {player ? (
+          <h2>
+            <img src={player.avatarmedium} alt="" />
+            {player.personaname}さんのゲーム
+          </h2>
+        ) : (
+          <p>ユーザー情報を取得できませんでした。</p>
+        )}
 
-        <div style={{ display: 'flex', flexWrap: 'wrap',alignItems:'baseline',}}>
-          {apiData.product.response.games.map((item, index) => (
+        {games === undefined ? (
+          <p>ゲーム情報を取得できませんでした。</p>
+        ) : games.length === 0 ? (
+          <p>表示できるゲームはありません。</p>
+        ) : (
+          <div style={{ display: 'flex', flexWrap: 'wrap',alignItems:'baseline',}}>
+          {games.map((item, index) => (
             <div onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} key={index} className="tooltip" style={{ alignSelf: 'normal',position:'relative',transition:'500ms ease-in-out',    display: 'flex', flexWrap: 'wrap',width:'230px',margin:'5px 3px',backgroundColor:'#8b9ebb',color:'#ffffff' }}>
               <div className="test w-full" style={{}}>
               <img src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`} alt={item.name} />
@@ -117,6 +129,7 @@ const AjaxTest = () => {
             </div>
           ))}
         </div>
+        )}
 
           <pre>{JSON.stringify(apiData, null, 2)}</pre>
 
