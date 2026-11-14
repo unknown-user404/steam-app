@@ -130,14 +130,13 @@ const AjaxTest = () => {
                 zIndex: isOpen ? 10 : 0
               }}
             >
-              <div className="test w-full" style={{}}>
+              <div className="test relative w-full" style={{ aspectRatio: '460 / 215' }}>
               <Image
                 src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`}
                 alt={item.name}
-                width={460}
-                height={215}
+                fill
                 sizes="230px"
-                className="w-full"
+                className="object-contain"
               />
               </div>
               <div className="w-full" style={{height: 'auto',
