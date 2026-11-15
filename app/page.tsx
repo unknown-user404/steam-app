@@ -43,7 +43,9 @@ export default function Home() {
       <Image src="/header.jpg" width={500} height={500} className="m-auto w-1/2 h-auto" alt="Header" />
       <h2 className={`text-3xl font-semibold`} style={{ position: 'absolute', top: '45%',left:'calc(50% - 90px)',color:"#ffffff", backgroundColor:'rgba(0,0,0,0.75)'}}>steam発見君</h2>
       </div>
-      <AjaxTest />
+      <div className="relative mb-5" style={{maxWidth:'1020px'}}>
+        <AjaxTest />
+      </div>
       <Main />
 
       <Footer description="ですくりぷしょんだお"/>

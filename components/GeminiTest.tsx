@@ -55,7 +55,7 @@ export async function requestGameDiagnosis(games: GameForDiagnosis[]): Promise<G
 const GeminiTest = ({ diagnosis, error, isLoading }: GeminiTestProps) => {
 
   return (
-    <section className="w-full max-w-5xl rounded border p-4">
+    <section className="w-full max-w-5xl rounded border p-4 m-auto">
       <h2 className="mb-3 text-xl font-bold">ゲーム診断</h2>
       {isLoading && <p>Geminiでゲーム傾向を診断中...</p>}
       {error && <p role="alert" className="mt-3 text-red-600">{error}</p>}
