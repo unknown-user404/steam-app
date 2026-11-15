@@ -1,66 +1,54 @@
 'use client';
 
-import { useState } from 'react';
-
 interface GeminiResponse {
-  candidates?: Array<{
-    content?: {
-      parts?: Array<{ text?: string }>;
-    };
-  }>;
+  diagnosis?: string;
   error?: string;
   details?: unknown;
 }
 
-const GeminiTest = () => {
-  const [result, setResult] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+interface GameForDiagnosis {
+  appid: number;
+  name: string;
+  playtime_forever: number;
+}
 
-  const handleTest = async () => {
-    setIsLoading(true);
-    setError(null);
-    setResult(null);
+interface GeminiTestProps {
+  diagnosis: string | null;
+  error: string | null;
+  isLoading: boolean;
+}
 
-    try {
-      const response = await fetch('/api/getGemini');
-      const data: GeminiResponse = await response.json();
+export async function requestGameDiagnosis(games: GameForDiagnosis[]): Promise<string> {
+  const topGames = [...games]
+    .sort((a, b) => b.playtime_forever - a.playtime_forever)
+    .slice(0, 50);
+  const response = await fetch('/api/getGemini', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ games: topGames, totalGameCount: games.length })
+  });
+  const data: GeminiResponse = await response.json();
 
-      if (!response.ok) {
-        const details = data.details === undefined ? '' : `: ${JSON.stringify(data.details)}`;
-        throw new Error(`${data.error ?? 'Gemini API request failed'}${details}`);
-      }
+  if (!response.ok) {
+    const details = data.details === undefined ? '' : `: ${JSON.stringify(data.details)}`;
+    throw new Error(`${data.error ?? 'Gemini API request failed'}${details}`);
+  }
 
-      const text = data.candidates
-        ?.flatMap((candidate) => candidate.content?.parts?.map((part) => part.text ?? '') ?? [])
-        .filter(Boolean)
-        .join('\n');
+  if (!data.diagnosis) {
+    throw new Error('Gemini API returned no diagnosis');
+  }
 
-      if (!text) {
-        throw new Error('Gemini API returned no text')
-      }
+  return data.diagnosis;
+}
 
-      setResult(text);
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Gemini API request failed');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+const GeminiTest = ({ diagnosis, error, isLoading }: GeminiTestProps) => {
 
   return (
     <section className="w-full max-w-5xl rounded border p-4">
-      <h2 className="mb-3 text-xl font-bold">Gemini APIテスト</h2>
-      <button
-        type="button"
-        onClick={handleTest}
-        disabled={isLoading}
-        className="rounded bg-blue-600 px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {isLoading ? '確認中...' : 'Gemini APIを確認'}
-      </button>
+      <h2 className="mb-3 text-xl font-bold">ゲーム診断</h2>
+      {isLoading && <p>Geminiでゲーム傾向を診断中...</p>}
       {error && <p role="alert" className="mt-3 text-red-600">{error}</p>}
-      {result && <p className="mt-3 whitespace-pre-wrap">{result}</p>}
+      {diagnosis && <p className="mt-3 whitespace-pre-wrap">{diagnosis}</p>}
     </section>
   );
 };
