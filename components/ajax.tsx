@@ -170,8 +170,9 @@ const AjaxTest = () => {
                 className="object-contain"
               />
               </div>
-              <div className="w-full" style={{height: 'auto',
+              <div className="" style={{height: 'auto',
               position: 'absolute',
+              width: '230px',
               top: '100%',
               zIndex: isOpen ? 10 : 0,
               backgroundColor: '#333',
