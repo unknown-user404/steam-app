@@ -1,6 +1,7 @@
 'use client';
 import Image from 'next/image';
 import GeminiTest, { requestGameDiagnosis } from './GeminiTest';
+import type { GameDiagnosis } from './GeminiTest';
 import { useState } from 'react';
 
 interface Game {
@@ -29,7 +30,7 @@ const AjaxTest = () => {
   const [inputUrl, setInputUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isGeminiLoading, setIsGeminiLoading] = useState(false);
-  const [diagnosis, setDiagnosis] = useState<string | null>(null);
+  const [diagnosis, setDiagnosis] = useState<GameDiagnosis | null>(null);
   const [geminiError, setGeminiError] = useState<string | null>(null);
   const [steamError, setSteamError] = useState<string | null>(null);
   const [openGameId, setOpenGameId] = useState<number | null>(null);
