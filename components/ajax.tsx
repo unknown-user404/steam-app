@@ -1,6 +1,8 @@
 'use client';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
+import GeminiTest, { requestGameDiagnosis } from './GeminiTest';
+import type { GameDiagnosis } from './GeminiTest';
+import { useState } from 'react';
 
 interface Game {
   id: number;
@@ -27,28 +29,51 @@ const AjaxTest = () => {
   const [apiData, setApiData] = useState<ProductData | null>(null);
   const [inputUrl, setInputUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isGeminiLoading, setIsGeminiLoading] = useState(false);
+  const [diagnosis, setDiagnosis] = useState<GameDiagnosis | null>(null);
+  const [geminiError, setGeminiError] = useState<string | null>(null);
+  const [steamError, setSteamError] = useState<string | null>(null);
   const [openGameId, setOpenGameId] = useState<number | null>(null);
 
-  const handleSubmit = (event: any) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsLoading(true);
+    setApiData(null);
+    setDiagnosis(null);
+    setGeminiError(null);
+    setSteamError(null);
 
-    fetch("api/getMembers?id="+inputUrl)
-      .then((response) => response.json())
-      .then((data) => {
-        setApiData(data);
-        setIsLoading(false);
-      })
-      .catch((error) => {
-        console.error('エラーです:', error);
-        setIsLoading(false);
-      });
+    try {
+      const response = await fetch(`/api/getSteam?id=${encodeURIComponent(inputUrl)}`);
+      if (!response.ok) {
+        throw new Error(`Steam情報の取得に失敗しました (${response.status})`);
+      }
+
+      const data: ProductData = await response.json();
+      const games = data.product?.response?.games;
+      if (!Array.isArray(games)) {
+        throw new Error('ゲーム情報を取得できませんでした。プロフィールの公開設定を確認してください。');
+      }
+
+      setApiData(data);
+      setIsLoading(false);
+
+      if (games.length > 0) {
+        setIsGeminiLoading(true);
+        try {
+          setDiagnosis(await requestGameDiagnosis(games));
+        } catch (error) {
+          setGeminiError(error instanceof Error ? error.message : 'Gemini API request failed');
+        } finally {
+          setIsGeminiLoading(false);
+        }
+      }
+    } catch (error) {
+      setSteamError(error instanceof Error ? error.message : 'Steam API request failed');
+    } finally {
+      setIsLoading(false);
+    }
   };
-
-  // データがロードされる前はローディング中の表示を行う
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
 
   // データがロードされた後の表示
   const player = apiData?.user?.response?.players?.[0];
@@ -63,11 +88,15 @@ const AjaxTest = () => {
           type="text"
           value={inputUrl}
           onChange={(e) => setInputUrl(e.target.value)}
+          disabled={isLoading || isGeminiLoading}
         />
-        <button type="submit">Submit</button>
+        <button type="submit" disabled={isLoading || isGeminiLoading}>
+          {isLoading ? 'Steam情報を取得中...' : isGeminiLoading ? '診断中...' : 'Submit'}
+        </button>
       </form>
     </div>
 
+      {steamError && <p role="alert" className="mb-4 text-red-600">{steamError}</p>}
 
       {apiData ? (
         <>
@@ -86,6 +115,8 @@ const AjaxTest = () => {
         ) : games.length === 0 ? (
           <p>表示できるゲームはありません。</p>
         ) : (
+          <>
+          <GeminiTest diagnosis={diagnosis} error={geminiError} isLoading={isGeminiLoading} />
           <div style={{ display: 'flex', flexWrap: 'wrap',alignItems:'baseline',}}>
           {games.map((item) => {
             const isOpen = openGameId === item.appid;
@@ -139,8 +170,9 @@ const AjaxTest = () => {
                 className="object-contain"
               />
               </div>
-              <div className="w-full" style={{height: 'auto',
+              <div className="" style={{height: 'auto',
               position: 'absolute',
+              width: '230px',
               top: '100%',
               zIndex: isOpen ? 10 : 0,
               backgroundColor: '#333',
@@ -158,6 +190,7 @@ const AjaxTest = () => {
           );
         })}
         </div>
+        </>
         )}
 
           <pre>{JSON.stringify(apiData, null, 2)}</pre>
