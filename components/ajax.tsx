@@ -80,17 +80,23 @@ const AjaxTest = () => {
   const games = apiData?.product?.response?.games;
 
   return (
-    <div>
+    <div className="w-full min-w-0">
 
-    <div className="mb-10 text-center">
-      <form onSubmit={handleSubmit}>
+    <div className="mb-8 text-center sm:mb-10">
+      <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-xl flex-col gap-3 sm:flex-row">
         <input
           type="text"
           value={inputUrl}
           onChange={(e) => setInputUrl(e.target.value)}
           disabled={isLoading || isGeminiLoading}
+          aria-label="Steam ID"
+          className="min-w-0 flex-1 rounded border border-slate-400 px-3 py-2"
         />
-        <button type="submit" disabled={isLoading || isGeminiLoading}>
+        <button
+          type="submit"
+          disabled={isLoading || isGeminiLoading}
+          className="w-full rounded bg-slate-800 px-5 py-2 text-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        >
           {isLoading ? 'Steam情報を取得中...' : isGeminiLoading ? '診断中...' : 'Submit'}
         </button>
       </form>
@@ -102,9 +108,15 @@ const AjaxTest = () => {
         <>
         {/* */}
         {player ? (
-          <h2>
-            <Image src={player.avatarmedium} alt={`${player.personaname}のプロフィール画像`} width={64} height={64} />
-            {player.personaname}さんのゲーム
+          <h2 className="mb-5 flex flex-wrap items-center justify-center gap-3 text-center text-xl font-semibold sm:text-2xl">
+            <Image
+              src={player.avatarmedium}
+              alt={`${player.personaname}のプロフィール画像`}
+              width={64}
+              height={64}
+              className="h-12 w-12 shrink-0 rounded-full sm:h-16 sm:w-16"
+            />
+            <span className="break-all">{player.personaname}さんのゲーム</span>
           </h2>
         ) : (
           <p>ユーザー情報を取得できませんでした。</p>
@@ -117,14 +129,13 @@ const AjaxTest = () => {
         ) : (
           <>
           <GeminiTest diagnosis={diagnosis} error={geminiError} isLoading={isGeminiLoading} />
-          <div style={{ display: 'flex', flexWrap: 'wrap',alignItems:'baseline',}}>
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {games.map((item) => {
             const isOpen = openGameId === item.appid;
 
             return (
             <div
               key={item.appid}
-              className="tooltip"
               role="button"
               tabIndex={0}
               aria-expanded={isOpen}
@@ -147,44 +158,21 @@ const AjaxTest = () => {
                   setOpenGameId((current) => current === item.appid ? null : item.appid);
                 }
               }}
-              style={{
-                alignSelf: 'normal',
-                position: 'relative',
-                transition: '500ms ease-in-out',
-                display: 'flex',
-                flexWrap: 'wrap',
-                width: '230px',
-                margin: '5px 3px',
-                backgroundColor: '#8b9ebb',
-                color: '#ffffff',
-                transform: isOpen ? 'scale(1.1)' : 'scale(1)',
-                zIndex: isOpen ? 10 : 0
-              }}
+              className={`tooltip relative flex w-full min-w-0 flex-col bg-[#8b9ebb] text-white transition-transform duration-500 ${isOpen ? 'z-20 scale-[1.03]' : 'z-0 scale-100'}`}
             >
-              <div className="test relative w-full" style={{ aspectRatio: '460 / 215' }}>
+              <div className="test relative aspect-[460/215] w-full">
               <Image
                 src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`}
                 alt={item.name}
                 fill
-                sizes="230px"
-                className="object-contain"
+                sizes="(max-width: 639px) 100vw, (max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw"
+                className="object-cover"
               />
               </div>
-              <div className="" style={{height: 'auto',
-              position: 'absolute',
-              width: '230px',
-              top: '100%',
-              zIndex: isOpen ? 10 : 0,
-              backgroundColor: '#333',
-              opacity: isOpen ? '1' : '0',
-              transition:'500ms ease-in-out',
-              transform: isOpen ? 'scaleY(1.1)' : 'scaleY(0)',
-              transformOrigin: 'top',}}>
-              <div style={{transition:'0',}}>
-              <h3 className="text-xl font-bold" style={{height:'86px',}}>{item.name}</h3>
-              <p className="font-semibold">プレイ時間</p>
-              <p>{(item.playtime_forever / 60).toFixed(1)}時間</p>
-              </div>
+              <div className={`absolute left-0 top-full z-10 w-full origin-top bg-[#333] p-3 transition-all duration-500 ${isOpen ? 'pointer-events-auto scale-y-110 opacity-100' : 'pointer-events-none scale-y-0 opacity-0'}`}>
+                <h3 className="mb-3 min-h-16 break-words text-lg font-bold sm:text-xl">{item.name}</h3>
+                <p className="font-semibold">プレイ時間</p>
+                <p>{(item.playtime_forever / 60).toFixed(1)}時間</p>
               </div>
             </div>
           );
@@ -193,7 +181,9 @@ const AjaxTest = () => {
         </>
         )}
 
-          <pre>{JSON.stringify(apiData, null, 2)}</pre>
+          <pre className="mt-6 max-h-96 w-full overflow-auto whitespace-pre-wrap break-all rounded bg-slate-100 p-3 text-xs text-slate-900 sm:text-sm">
+            {JSON.stringify(apiData, null, 2)}
+          </pre>
 
         </>
       ) : (
