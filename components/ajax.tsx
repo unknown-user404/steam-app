@@ -95,9 +95,15 @@ const AjaxTest = () => {
         <button
           type="submit"
           disabled={isLoading || isGeminiLoading}
-          className="w-full rounded bg-slate-800 px-5 py-2 text-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-6 py-2.5 font-semibold text-white shadow-md transition duration-200 hover:bg-blue-800 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-400 disabled:shadow-none sm:w-auto"
         >
-          {isLoading ? 'Steam情報を取得中...' : isGeminiLoading ? '診断中...' : 'Submit'}
+          {(isLoading || isGeminiLoading) && (
+            <span
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+            />
+          )}
+          {isLoading ? 'Steam情報を取得中...' : isGeminiLoading ? '診断中...' : 'ゲーム情報を取得'}
         </button>
       </form>
     </div>
