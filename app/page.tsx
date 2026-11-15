@@ -6,48 +6,53 @@ import Main from '../components/Main.tsx'
 import AjaxTest from '../components/ajax.tsx'
 
 export default function Home() {
-
-
   return (
-    <main className="flex min-h-screen flex-col items-center justify-between p-24">
-      <div className="z-10 w-full max-w-5xl items-center justify-between font-mono text-sm lg:flex">
-        <p className="fixed left-0 top-0 flex w-full justify-center border-b border-gray-300 bg-gradient-to-b from-zinc-200 pb-6 pt-8 backdrop-blur-2xl dark:border-neutral-800 dark:bg-zinc-800/30 dark:from-inherit lg:static lg:w-auto  lg:rounded-xl lg:border lg:bg-gray-200 lg:p-4 lg:dark:bg-zinc-800/30">
+    <main className="flex min-h-screen flex-col items-center gap-8 overflow-x-clip px-4 py-6 sm:px-6 sm:py-10 lg:px-12">
+      <header className="z-10 flex w-full max-w-5xl flex-col items-center justify-between gap-4 font-mono text-sm sm:flex-row">
+        <p className="w-full border-b border-gray-300 bg-gradient-to-b from-zinc-200 p-4 text-center backdrop-blur-2xl dark:border-neutral-800 dark:bg-zinc-800/30 dark:from-inherit sm:w-auto sm:rounded-xl sm:border sm:dark:bg-zinc-800/30">
           Get started by editing&nbsp;
           <code className="font-mono font-bold">app/page.tsx</code>
-
         </p>
-        <div className="fixed bottom-0 left-0 flex h-48 w-full items-end justify-center bg-gradient-to-t from-white via-white dark:from-black dark:via-black lg:static lg:h-auto lg:w-auto lg:bg-none">
-          <a
-            className="pointer-events-none flex place-items-center gap-2 p-8 lg:pointer-events-auto lg:p-0"
-            href="https://vercel.com?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            By{' '}
-            <Image
-              src="/vercel.svg"
-              alt="Vercel Logo"
-              className="dark:invert"
-              width={100}
-              height={24}
-              priority
-            />
-          </a>
-        </div>
+        <a
+          className="flex items-center gap-2"
+          href="https://vercel.com?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          By{' '}
+          <Image
+            src="/vercel.svg"
+            alt="Vercel Logo"
+            className="h-6 w-auto dark:invert"
+            width={100}
+            height={24}
+            priority
+          />
+        </a>
+      </header>
+
+      <section className="relative z-0 flex w-full max-w-5xl justify-center py-4 before:absolute before:h-[180px] before:w-[240px] before:-translate-x-1/2 before:rounded-full before:bg-gradient-radial before:from-white before:to-transparent before:blur-2xl before:content-[''] after:absolute after:-z-20 after:h-[140px] after:w-[180px] after:translate-x-1/3 after:bg-gradient-conic after:from-sky-200 after:via-blue-200 after:blur-2xl after:content-[''] before:dark:bg-gradient-to-br before:dark:from-transparent before:dark:to-blue-700 before:dark:opacity-10 after:dark:from-sky-900 after:dark:via-[#0141ff] after:dark:opacity-40 sm:before:h-[240px] sm:before:w-[360px] sm:after:h-[160px] sm:after:w-[220px] lg:before:h-[360px]">
+        <h2 className="text-center text-2xl font-semibold sm:text-3xl">HELLO next HELLO</h2>
+      </section>
+
+      <div className="relative flex w-full max-w-5xl justify-center">
+        <Image
+          src="/header.jpg"
+          width={500}
+          height={500}
+          priority
+          className="h-auto w-4/5 max-w-[500px] sm:w-2/3 md:w-1/2"
+          alt="Header"
+        />
+        <h2 className="absolute left-1/2 top-[45%] -translate-x-1/2 whitespace-nowrap bg-black/75 px-3 py-1 text-xl font-semibold text-white sm:text-2xl md:text-3xl">
+          steam発見君
+        </h2>
       </div>
 
-      <div className="relative flex place-items-center before:absolute before:h-[300px] before:w-[480px] before:-translate-x-1/2 before:rounded-full before:bg-gradient-radial before:from-white before:to-transparent before:blur-2xl before:content-[''] after:absolute after:-z-20 after:h-[180px] after:w-[240px] after:translate-x-1/3 after:bg-gradient-conic after:from-sky-200 after:via-blue-200 after:blur-2xl after:content-[''] before:dark:bg-gradient-to-br before:dark:from-transparent before:dark:to-blue-700 before:dark:opacity-10 after:dark:from-sky-900 after:dark:via-[#0141ff] after:dark:opacity-40 before:lg:h-[360px] z-[-1] mb-10 mt-10">
-      <h2 className={`text-3xl font-semibold`}>HELLO next HELLO</h2>
-      </div>
-      <div className={'relative mb-5'}>
-      <Image src="/header.jpg" width={500} height={500} className="m-auto w-1/2 h-auto" alt="Header" />
-      <h2 className={`text-3xl font-semibold`} style={{ position: 'absolute', top: '45%',left:'calc(50% - 90px)',color:"#ffffff", backgroundColor:'rgba(0,0,0,0.75)'}}>steam発見君</h2>
-      </div>
-      <div className="relative mb-5" style={{maxWidth:'1020px'}}>
+      <div className="relative w-full max-w-[1020px]">
         <AjaxTest />
       </div>
       <Main />
-
       <Footer description="ですくりぷしょんだお"/>
     </main>
   )
