@@ -2,9 +2,9 @@ name: Next.js CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develope-main_upgrade_test]
   pull_request:
-    branches: [main]
+    branches: [main, develope-main_upgrade_test]
 
 jobs:
   quality-check:
