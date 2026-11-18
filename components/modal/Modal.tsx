@@ -139,6 +139,15 @@ export default function Modal({
           閉じる
         </button>
         <div className="">{children}</div>
+        
+        <button
+          type="button"
+          onClick={() => onCloseRef.current()}
+          aria-label="モーダルを閉じる"
+          className="flex justify-center mx-auto mt-6 rounded bg-slate-800 px-5 py-2 font-semibold text-white transition-colors hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        >
+          閉じる
+        </button>
       </div>
     </div>,
     portalRoot,
