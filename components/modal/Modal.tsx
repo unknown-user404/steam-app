@@ -138,7 +138,7 @@ export default function Modal({
         >
           閉じる
         </button>
-        <div className="pr-16">{children}</div>
+        <div className="">{children}</div>
       </div>
     </div>,
     portalRoot,
