@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Footer from '../components/Footer.tsx'
 import Main from '../components/Main.tsx'
 import AjaxTest from '../components/ajax.tsx'
+import ModalExample from '../components/modal/ModalExample'
 
 export default function Home() {
   return (
@@ -49,9 +50,12 @@ export default function Home() {
         </h2>
       </div>
 
+      <ModalExample />
+
       <div className="relative w-full max-w-[1020px]">
         <AjaxTest />
       </div>
+      
       <Main />
       <Footer description="ですくりぷしょんだお"/>
     </main>
