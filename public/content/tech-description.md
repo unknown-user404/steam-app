@@ -22,6 +22,12 @@ Steam IDを入力すると、プロフィールのゲーム一覧やプレイ時
 - **Gemini API**：ゲーム情報をもとにした傾向の分析
 - **react-markdown / remark-gfm**：この説明文のMarkdown表示
 
+## CI/CD・デプロイ
+
+GitHub Actionsを利用し、`main`および`develope-main_upgrade_test`へのpushとPull Requestを契機にCIを実行します。依存関係のインストール、ESLint、TypeScriptの型チェック、本番ビルドを確認し、変更による問題を早期に検出します。
+
+デプロイにはVercelを利用しています。GitHubと連携し、Pull Requestでは変更内容を確認するためのプレビュー環境を、本番ブランチへの反映後は本番環境を確認できる構成です。
+
 ## データの流れ
 
 1. Steam IDを入力してゲーム情報を取得します。
