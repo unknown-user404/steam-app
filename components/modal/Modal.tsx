@@ -128,7 +128,7 @@ export default function Modal({
         aria-modal="true"
         aria-label={ariaLabel}
         tabIndex={-1}
-        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 text-slate-900 shadow-2xl outline-none dark:bg-slate-900 dark:text-slate-100"
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-[1020px] overflow-y-auto rounded-xl bg-white p-6 text-slate-900 shadow-2xl outline-none dark:bg-slate-900 dark:text-slate-100"
       >
         <button
           type="button"
