@@ -57,7 +57,7 @@ export default function Home() {
       </div>
       
       <Main />
-      <Footer description="ですくりぷしょんだお"/>
+      <Footer />
     </main>
   )
 }
