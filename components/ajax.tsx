@@ -90,7 +90,7 @@ const AjaxTest = () => {
           onChange={(e) => setInputUrl(e.target.value)}
           disabled={isLoading || isGeminiLoading}
           aria-label="Steam ID"
-          className="min-w-0 flex-1 rounded border border-slate-400 px-3 py-2"
+          className="min-w-0 flex-1 rounded border border-slate-400 bg-white px-3 py-2"
         />
         <button
           type="submit"
