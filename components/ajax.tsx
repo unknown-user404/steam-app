@@ -168,21 +168,31 @@ const AjaxTest = () => {
                   setOpenGameId((current) => current === item.appid ? null : item.appid);
                 }
               }}
-              className={`tooltip relative flex w-full min-w-0 flex-col bg-[#8b9ebb] text-white transition-transform duration-500 ${isOpen ? 'z-20 scale-[1.03]' : 'z-0 scale-100'}`}
+              className={`group relative isolate w-full min-w-0 text-white ${isOpen ? 'z-20' : 'z-0'}`}
             >
-              <div className="test relative aspect-[460/215] w-full">
-              <Image
-                src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`}
-                alt={item.name}
-                fill
-                sizes="(max-width: 639px) 100vw, (max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw"
-                className="object-cover"
-              />
+              <div className="relative z-10 aspect-[460/215] w-full overflow-hidden rounded-xl shadow-md ring-1 ring-black/10">
+                <Image
+                  src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.appid}/header.jpg?t=1665775722`}
+                  alt={item.name}
+                  fill
+                  sizes="(max-width: 639px) 100vw, (max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw"
+                  className="object-cover transition-[filter] duration-300 group-hover:brightness-90"
+                />
               </div>
-              <div className={`absolute left-0 top-full z-10 w-full origin-top bg-[#333] p-3 transition-all duration-500 ${isOpen ? 'pointer-events-auto scale-y-110 opacity-100' : 'pointer-events-none scale-y-0 opacity-0'}`}>
-                <h3 className="mb-3 min-h-16 break-words text-lg font-bold sm:text-xl">{item.name}</h3>
-                <p className="font-semibold">プレイ時間</p>
-                <p>{(item.playtime_forever / 60).toFixed(1)}時間</p>
+              <div className={`absolute left-0 top-[calc(100%-0.75rem)] z-0 grid w-full overflow-hidden transition-[grid-template-rows,opacity] duration-500 ease-out motion-reduce:transition-none ${isOpen ? 'pointer-events-auto grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'}`}>
+                <div className="min-h-0 overflow-hidden">
+                  <div className="game-detail-panel">
+                    <div className="game-detail-panel__accent" />
+                    <h3 className="game-detail-panel__title">{item.name}</h3>
+                    <div className="game-detail-panel__stats">
+                      <p className="game-detail-panel__label">プレイ時間</p>
+                      <p className="game-detail-panel__value">
+                        {(item.playtime_forever / 60).toFixed(1)}
+                        <span className="game-detail-panel__unit">時間</span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           );

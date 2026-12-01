@@ -31,3 +31,86 @@ body {
     )
     rgb(var(--background-start-rgb));
 }
+
+.game-detail-panel {
+  padding: 1.25rem 1rem 1rem;
+  color: #334155;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-top: 0;
+  border-radius: 0 0 0.75rem 0.75rem;
+  box-shadow: 0 12px 24px rgb(15 23 42 / 0.12);
+}
+
+.game-detail-panel__accent {
+  width: 2.5rem;
+  height: 2px;
+  margin-bottom: 0.5rem;
+  border-radius: 9999px;
+  background-color: #94a3b8;
+}
+
+.game-detail-panel__title {
+  min-height: 3.5rem;
+  margin-bottom: 0.75rem;
+  overflow-wrap: anywhere;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.375;
+}
+
+.game-detail-panel__stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid #cbd5e1;
+}
+
+.game-detail-panel__label,
+.game-detail-panel__unit {
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.game-detail-panel__label {
+  letter-spacing: 0.025em;
+}
+
+.game-detail-panel__value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-detail-panel__unit {
+  margin-left: 0.25rem;
+}
+
+@media (min-width: 640px) {
+  .game-detail-panel__title {
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .game-detail-panel {
+    color: #f1f5f9;
+    background-color: #1e293b;
+    border-color: #475569;
+    border-top: 0;
+  }
+
+  .game-detail-panel__accent {
+    background-color: #94a3b8;
+  }
+
+  .game-detail-panel__stats {
+    border-top-color: #475569;
+  }
+
+  .game-detail-panel__label,
+  .game-detail-panel__unit {
+    color: #cbd5e1;
+  }
+}
