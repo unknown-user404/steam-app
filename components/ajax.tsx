@@ -181,14 +181,14 @@ const AjaxTest = () => {
               </div>
               <div className={`absolute left-0 top-[calc(100%-0.75rem)] z-0 grid w-full overflow-hidden transition-[grid-template-rows,opacity] duration-500 ease-out motion-reduce:transition-none ${isOpen ? 'pointer-events-auto grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'}`}>
                 <div className="min-h-0 overflow-hidden">
-                  <div className="rounded-b-xl border border-t-0 border-slate-700/80 bg-slate-950/95 px-4 pb-4 pt-5 shadow-xl backdrop-blur">
-                    <div className="mb-2 h-0.5 w-10 rounded-full bg-sky-400" />
-                    <h3 className="mb-3 min-h-14 break-words text-lg font-bold leading-snug sm:text-xl">{item.name}</h3>
-                    <div className="flex items-center justify-between border-t border-white/10 pt-3">
-                      <p className="text-xs font-medium tracking-wide text-slate-400">プレイ時間</p>
-                      <p className="font-semibold tabular-nums text-slate-100">
+                  <div className="game-detail-panel">
+                    <div className="game-detail-panel__accent" />
+                    <h3 className="game-detail-panel__title">{item.name}</h3>
+                    <div className="game-detail-panel__stats">
+                      <p className="game-detail-panel__label">プレイ時間</p>
+                      <p className="game-detail-panel__value">
                         {(item.playtime_forever / 60).toFixed(1)}
-                        <span className="ml-1 text-xs font-medium text-slate-400">時間</span>
+                        <span className="game-detail-panel__unit">時間</span>
                       </p>
                     </div>
                   </div>
