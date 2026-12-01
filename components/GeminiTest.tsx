@@ -19,11 +19,23 @@ export interface PlayStyleScore {
   percentage: number;
 }
 
+export type RecommendationCategory = 'sale' | 'popular' | 'new';
+
+export interface RecommendedGame {
+  appid: number;
+  name: string;
+  categories: RecommendationCategory[];
+  discountPercent: number | null;
+  reason: string;
+}
+
 export interface GameDiagnosis {
   playStyleScores: PlayStyleScore[];
   observedTrends: GameTrend[];
   evidence: string[];
   recommendations: string[];
+  recommendedGames: RecommendedGame[];
+  recommendationError: string | null;
 }
 
 interface GameForDiagnosis {
@@ -39,6 +51,11 @@ interface GeminiTestProps {
 }
 
 const scoreColors = ['#0ea5e9', '#8b5cf6', '#f59e0b'];
+const recommendationCategoryLabels: Record<RecommendationCategory, string> = {
+  sale: 'セール中',
+  popular: '売上上位',
+  new: '新作'
+};
 
 export async function requestGameDiagnosis(games: GameForDiagnosis[]): Promise<GameDiagnosis> {
   const topGames = [...games]
@@ -47,7 +64,11 @@ export async function requestGameDiagnosis(games: GameForDiagnosis[]): Promise<G
   const response = await fetch('/api/getGemini', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ games: topGames, totalGameCount: games.length })
+    body: JSON.stringify({
+      games: topGames,
+      totalGameCount: games.length,
+      ownedAppIds: games.map((game) => game.appid)
+    })
   });
   const data: GeminiResponse = await response.json();
 
@@ -192,6 +213,63 @@ const GeminiTest = ({ diagnosis, error, isLoading }: GeminiTestProps) => {
               </ul>
             </section>
           </div>
+
+          <section aria-labelledby="steam-recommendations-heading" className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+            <div className="mb-4">
+              <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-orange-700">05 / Steam picks</p>
+              <h3 id="steam-recommendations-heading" className="text-lg font-bold">あなたにおすすめのゲーム</h3>
+              <p className="mt-1 text-sm text-slate-600">
+                プレイ傾向に合わせて、Steamのセール・売上上位・新作から選びました。
+                ウィジェットでストア情報を確認できます。
+              </p>
+            </div>
+            {diagnosis.recommendationError && (
+              <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                {diagnosis.recommendationError}
+              </p>
+            )}
+            {diagnosis.recommendedGames.length > 0 && (
+              <div className="space-y-3">
+                {diagnosis.recommendedGames.map((game, index) => (
+                  <article key={game.appid} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                    <div className="min-w-0">
+                      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                        PICK {String(index + 1).padStart(2, '0')}
+                      </p>
+                      <h4 className="text-base font-bold">{game.name}</h4>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {game.categories.map((category) => (
+                          <span key={category} className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">
+                            {recommendationCategoryLabels[category]}
+                          </span>
+                        ))}
+                        {game.discountPercent !== null && (
+                          <span className="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">
+                            {game.discountPercent}% OFF
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-3 text-sm leading-relaxed text-slate-600">{game.reason}</p>
+                    </div>
+                    <a
+                      href={`https://store.steampowered.com/app/${game.appid}/?l=japanese&cc=jp`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex min-h-10 items-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 md:hidden"
+                    >
+                      Steamストアで詳しく見る
+                    </a>
+                    <iframe
+                      title={`${game.name} のSteamウィジェット`}
+                      src={`https://store.steampowered.com/widget/${game.appid}/?l=japanese&cc=jp`}
+                      loading="lazy"
+                      className="mt-4 hidden h-[190px] w-full rounded-lg border-0 md:block"
+                    />
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
       )}
     </section>
