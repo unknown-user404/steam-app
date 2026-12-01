@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import GeminiTest, { requestGameDiagnosis } from './GeminiTest';
 import type { GameDiagnosis } from './GeminiTest';
+import LoadingAnimation from './LoadingAnimation';
 import { useState } from 'react';
 
 interface Game {
@@ -81,6 +82,9 @@ const AjaxTest = () => {
 
   return (
     <div className="w-full min-w-0">
+      <LoadingAnimation
+        stage={isLoading ? 'steam' : isGeminiLoading ? 'gemini' : null}
+      />
 
     <div className="mb-8 text-center sm:mb-10">
       <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-xl flex-col gap-3 sm:flex-row">
