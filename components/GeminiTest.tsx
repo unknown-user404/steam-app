@@ -1,5 +1,7 @@
 'use client';
 
+import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
+
 interface GeminiResponse {
   diagnosis?: GameDiagnosis;
   error?: string;
@@ -29,6 +31,12 @@ interface GeminiTestProps {
   isLoading: boolean;
 }
 
+const sampleMetrics = [
+  { label: 'プレイ集中度', value: 72, color: '#0ea5e9' },
+  { label: 'ジャンルの探索度', value: 58, color: '#8b5cf6' },
+  { label: 'やり込み度', value: 84, color: '#f59e0b' }
+];
+
 export async function requestGameDiagnosis(games: GameForDiagnosis[]): Promise<GameDiagnosis> {
   const topGames = [...games]
     .sort((a, b) => b.playtime_forever - a.playtime_forever)
@@ -57,6 +65,51 @@ const GeminiTest = ({ diagnosis, error, isLoading }: GeminiTestProps) => {
   return (
     <section className="mx-auto w-full min-w-0 rounded border p-3 sm:p-4">
       <h2 className="mb-3 text-xl font-bold">ゲーム診断</h2>
+      <section aria-labelledby="sample-metrics-heading" className="mb-6">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <h3 id="sample-metrics-heading" className="text-lg font-semibold">プレイ傾向スコア</h3>
+          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
+            仮データ
+          </span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {sampleMetrics.map((metric) => (
+            <article key={metric.label} className="rounded-lg border border-slate-200 bg-white p-3 text-slate-900">
+              <h4 className="text-center font-semibold">{metric.label}</h4>
+              <div
+                role="img"
+                aria-label={`${metric.label}: ${metric.value}%（仮データ）`}
+                className="relative h-40 w-full"
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart aria-hidden="true">
+                    <Pie
+                      data={[{ value: metric.value }, { value: 100 - metric.value }]}
+                      dataKey="value"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius="72%"
+                      outerRadius="92%"
+                      startAngle={90}
+                      endAngle={-270}
+                      stroke="none"
+                    >
+                      <Cell fill={metric.color} />
+                      <Cell fill="#e2e8f0" />
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <span className="text-2xl font-bold tabular-nums">{metric.value}%</span>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="mt-2 text-sm text-slate-500">
+          表示確認用の固定値です。実際の診断結果とは連動していません。
+        </p>
+      </section>
       {isLoading && <p>Geminiでゲーム傾向を診断中...</p>}
       {error && <p role="alert" className="mt-3 text-red-600">{error}</p>}
       {diagnosis && (
