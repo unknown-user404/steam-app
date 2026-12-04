@@ -50,7 +50,18 @@ export default function Home() {
         </h2>
       </div>
 
-      <ModalExample />
+      <div className="flex w-full max-w-5xl flex-col items-center justify-center gap-4 sm:flex-row">
+        <ModalExample />
+        
+        <a
+          className="rounded bg-slate-800 px-5 py-2 font-semibold text-white transition-colors hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          href="/system-guide.html"
+          target="_blank"
+        >
+          解説資料
+        </a>
+      
+      </div>
 
       <div className="relative w-full max-w-[1020px]">
         <AjaxTest />

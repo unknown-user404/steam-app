@@ -36,7 +36,7 @@ const AjaxTest = () => {
   const [steamError, setSteamError] = useState<string | null>(null);
   const [openGameId, setOpenGameId] = useState<number | null>(null);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsLoading(true);
     setApiData(null);
@@ -207,7 +207,7 @@ const AjaxTest = () => {
 
         </>
       ) : (
-        <div>No data to display</div>
+        <div className="text-center text-lg font-medium text-slate-700">No data to display</div>
       )}
     </div>
   );
