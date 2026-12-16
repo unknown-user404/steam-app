@@ -15,6 +15,7 @@ export default function ModalContent({
       <h2 className="text-xl font-bold">{title}</h2>
       <div className="leading-relaxed text-slate-700 dark:text-slate-300">
         <div className="space-y-4 text-slate-700 dark:text-slate-300">
+          {/* 説明文の Markdown を React の要素に変換する。remarkGfm で表などに対応し、components で見出しやリストの見た目を指定する。 */}
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{

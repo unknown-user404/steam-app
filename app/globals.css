@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* ここで定義した背景を、page.tsx から Tailwind の bg-gradient-radial などのクラスで使う。 */
 @theme {
   --background-image-gradient-radial: radial-gradient(var(--tw-gradient-stops));
   --background-image-gradient-conic: conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops));
@@ -20,6 +21,7 @@
 }
 
 html{
+  /* モーダルを開いてスクロールバーが消えても画面が横にずれないよう、幅を確保する。 */
   scrollbar-gutter: stable;
 }
 body {
@@ -32,6 +34,7 @@ body {
     rgb(var(--background-start-rgb));
 }
 
+/* ajax.tsx のゲーム画像の下に開く詳細欄。開閉は openGameId で制御し、ここでは欄の見た目を指定する。 */
 .game-detail-panel {
   padding: 1.25rem 1rem 1rem;
   color: #334155;

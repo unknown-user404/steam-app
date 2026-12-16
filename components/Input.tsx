@@ -1,12 +1,12 @@
 import { useState } from 'react';
 
+// この Input はトップページでは未使用。実際に Steam ID を送信するフォームは ajax.tsx にある。
 const Input = () => {
   const [steamid, setSteamid] = useState('');
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    // この例ではフォーム送信によるページの再読み込みを止めるところまで。API 通信は行わない。
     e.preventDefault();
-    // サーバーサイドにIDを送信する処理を実装する
-    // 例えば、fetchやaxiosを使ってPOSTリクエストを送信するなど
   };
 
   return (

@@ -7,6 +7,8 @@ interface LoadingAnimationProps {
 }
 
 const LoadingAnimation = ({ stage }: LoadingAnimationProps) => {
+  // ajax.tsx から届く stage は Steam の取得中なら 'steam'、診断中なら 'gemini'。
+  // どちらも待っていないときは null なので、何も表示しない。
   if (!stage) return null;
 
   const isSteam = stage === 'steam';

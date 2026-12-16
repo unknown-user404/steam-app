@@ -11,32 +11,37 @@ interface Game {
   name: string;
   playtime_forever:number;
   rtime_last_played:number;
-  // 他のプロパティもここに追加
 }
 
+// /api/getSteam が返す JSON の形。user にプロフィール、product に所持ゲームの取得結果が入る。
 interface ProductData {
   user:any;
   product:{
   response: {
     games: Game[];
     game_count:any;
-    // 他のプロパティもここに追加
   };
   }
-  // 他のプロパティもここに追加
 }
 
+// 初回は下の return で入力フォームを表示する。handleSubmit は送信時にだけ動く。
+// 処理を追う順番は <form> → handleSubmit → setApiData・setDiagnosis → 更新後の画面。
 const AjaxTest = () => {
+  // useState が返すのは「今の値」と「次の表示で使う値を指定する関数」の組。
+  // apiData は最初は null（未取得）。setApiData(data) を呼ぶと、React が新しい値で AjaxTest を再実行する。
   const [apiData, setApiData] = useState<ProductData | null>(null);
   const [inputUrl, setInputUrl] = useState('');
+  // Steam の取得と Gemini の診断を別々に管理すると、今どちらを待っているか表示できる。
   const [isLoading, setIsLoading] = useState(false);
   const [isGeminiLoading, setIsGeminiLoading] = useState(false);
   const [diagnosis, setDiagnosis] = useState<GameDiagnosis | null>(null);
   const [geminiError, setGeminiError] = useState<string | null>(null);
   const [steamError, setSteamError] = useState<string | null>(null);
+  // 開いているカードの ID を 1 つだけ覚える。null ならすべて閉じている。
   const [openGameId, setOpenGameId] = useState<number | null>(null);
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    // フォーム送信によるページ遷移を止め、前回の検索結果やエラーを消してから通信する。
     event.preventDefault();
     setIsLoading(true);
     setApiData(null);
@@ -45,38 +50,52 @@ const AjaxTest = () => {
     setSteamError(null);
 
     try {
+      // ① ブラウザから自分のアプリへ送信する。入力値は URL の「?id=」の後ろに入る。
+      // fetch は method を省略すると GET になるので、app/api/getSteam/route.tsx の GET が受け取る。
       const response = await fetch(`/api/getSteam?id=${encodeURIComponent(inputUrl)}`);
+      // fetch は 404 や 500 でも応答を返すので、ここでエラーにして外側の catch に渡す。
       if (!response.ok) {
         throw new Error(`Steam情報の取得に失敗しました (${response.status})`);
       }
 
+      // await の間はこの関数の続きが待機し、画面は「取得中」を表示できる。
+      // response.json() で応答の本文を読み、user と product を持つオブジェクトに変換する。
       const data: ProductData = await response.json();
+      // ProductData は TypeScript 用の型。実際に games が配列かどうかは Array.isArray で確認する。
       const games = data.product?.response?.games;
       if (!Array.isArray(games)) {
         throw new Error('ゲーム情報を取得できませんでした。プロフィールの公開設定を確認してください。');
       }
 
+      // ② setApiData は次の描画で使う値を指定する。今の apiData は変わらないので、診断には games を直接渡す。
       setApiData(data);
       setIsLoading(false);
 
+      // ③ 一覧が空なら診断は省く。1 本以上あれば GeminiTest.tsx の requestGameDiagnosis を呼ぶ。
       if (games.length > 0) {
         setIsGeminiLoading(true);
         try {
+          // 診断結果を受け取ると、次の描画で下の <GeminiTest> に新しい diagnosis が渡る。
           setDiagnosis(await requestGameDiagnosis(games));
         } catch (error) {
+          // 内側の catch は診断の失敗だけを扱う。apiData はそのままなので、ゲーム一覧は残る。
           setGeminiError(error instanceof Error ? error.message : 'Gemini API request failed');
         } finally {
+          // finally は成功・失敗のどちらでも実行される。ここで「診断中」の表示を解除する。
           setIsGeminiLoading(false);
         }
       }
     } catch (error) {
+      // Steam の取得や一覧の確認に失敗するとここに移る。診断は始まらず、フォームの下にエラーが出る。
       setSteamError(error instanceof Error ? error.message : 'Steam API request failed');
     } finally {
+      // Steam の取得に失敗して ② まで進めなかった場合も、「取得中」のままにしない。
       setIsLoading(false);
     }
   };
 
-  // データがロードされた後の表示
+  // ここは送信処理の外側。描画のたびに apiData から player と games を取り出す。
+  // 初回は apiData が null なので、?. はそこで読み取りを止めて undefined を返す。
   const player = apiData?.user?.response?.players?.[0];
   const games = apiData?.product?.response?.games;
 
@@ -87,6 +106,7 @@ const AjaxTest = () => {
       />
 
     <div className="mb-8 text-center sm:mb-10">
+      {/* inputUrl に入るのは入力した Steam ID。onChange で更新し、送信ボタンや Enter で handleSubmit に進む。 */}
       <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-xl flex-col gap-3 sm:flex-row">
         <input
           type="text"
@@ -114,9 +134,10 @@ const AjaxTest = () => {
 
       {steamError && <p role="alert" className="mb-4 text-red-600">{steamError}</p>}
 
+      {/* apiData があれば結果を表示する。初回や取得失敗時は末尾の「No data to display」が表示される。 */}
       {apiData ? (
         <>
-        {/* */}
+        {/* players が空でも、ゲーム一覧を受け取れていれば、名前の代わりにメッセージを出して一覧を表示する。 */}
         {player ? (
           <h2 className="mb-5 flex flex-wrap items-center justify-center gap-3 text-center text-xl font-semibold sm:text-2xl">
             <Image
@@ -138,9 +159,12 @@ const AjaxTest = () => {
           <p>表示できるゲームはありません。</p>
         ) : (
           <>
+          {/* AjaxTest から子の GeminiTest へ渡す値を props と呼ぶ。ここでは診断結果・エラー・診断中かどうかを渡す。 */}
           <GeminiTest diagnosis={diagnosis} error={geminiError} isLoading={isGeminiLoading} />
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+          {/* map でゲームごとにカードを作る。key に appid を使うと、並び順が変わっても React が同じカードを識別できる。 */}
           {games.map((item) => {
+            // openGameId と一致するカードだけ詳細を開く。マウスは出入りで、タッチや Enter・スペースは押すたびに切り替える。
             const isOpen = openGameId === item.appid;
 
             return (
@@ -154,6 +178,7 @@ const AjaxTest = () => {
               }}
               onPointerLeave={(event) => {
                 if (event.pointerType !== 'touch') {
+                  // current は更新時点の ID。すでに別のカードが開いていれば、そのままにする。
                   setOpenGameId((current) => current === item.appid ? null : current);
                 }
               }}
@@ -187,6 +212,7 @@ const AjaxTest = () => {
                     <div className="game-detail-panel__stats">
                       <p className="game-detail-panel__label">プレイ時間</p>
                       <p className="game-detail-panel__value">
+                        {/* Steam のプレイ時間は分単位。60 で割り、小数第 1 位までの時間で表示する。 */}
                         {(item.playtime_forever / 60).toFixed(1)}
                         <span className="game-detail-panel__unit">時間</span>
                       </p>
@@ -201,6 +227,7 @@ const AjaxTest = () => {
         </>
         )}
 
+          {/* 画面の値が JSON のどこから来たか、/api/getSteam の応答と見比べられる。 */}
           <pre className="mt-6 max-h-96 w-full overflow-auto whitespace-pre-wrap break-all rounded bg-slate-100 p-3 text-xs text-slate-900 sm:text-sm">
             {JSON.stringify(apiData, null, 2)}
           </pre>

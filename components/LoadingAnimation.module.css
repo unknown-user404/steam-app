@@ -9,6 +9,7 @@
   animation: panel-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* この枠を基準に内外の輪を重ねる。inset で大きさを変え、逆方向に回している。 */
 .orbit {
   position: relative;
   width: 112px;
@@ -125,6 +126,7 @@
   to { background-position: -200% 0; }
 }
 
+/* 端末で「動きを減らす」を選んだ場合も、アニメーションを止めたまま処理状況を読めるようにする。 */
 @media (prefers-reduced-motion: reduce) {
   .backdrop,
   .panel,

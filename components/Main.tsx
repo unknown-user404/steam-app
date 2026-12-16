@@ -1,5 +1,6 @@
 import Image from 'next/image'
 
+// トップページ下部の学習用リンク集。Steam のゲーム一覧は ajax.tsx の AjaxTest が表示する。
 export default function Main() {
   return (
 

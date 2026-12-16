@@ -1,11 +1,14 @@
 'use client';
 
+// 'use client' は、このファイルからクライアントコンポーネントが始まる印。
+// 初回の HTML はサーバー側で作り、ブラウザで JavaScript が動くと入力やクリックに反応できる。
 import Image from 'next/image'
 import Footer from '../components/Footer.tsx'
 import Main from '../components/Main.tsx'
 import AjaxTest from '../components/ajax.tsx'
 import ModalExample from '../components/modal/ModalExample'
 
+// App Router では app/page.tsx が「/」の画面になる。ここで各部品を表示する順番を決める。
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center gap-8 overflow-x-clip px-4 py-6 sm:px-6 sm:py-10 lg:px-12">
@@ -51,6 +54,7 @@ export default function Home() {
       </div>
 
       <div className="flex w-full max-w-5xl flex-col items-center justify-center gap-4 sm:flex-row">
+        {/* 「技術内容」はこの画面内で開き、「解説資料」は public/system-guide.html を別タブで開く。 */}
         <ModalExample />
         
         <a
@@ -64,6 +68,7 @@ export default function Home() {
       </div>
 
       <div className="relative w-full max-w-[1020px]">
+        {/* ゲーム検索の入口は components/ajax.tsx の <form>。送信すると handleSubmit が動く。 */}
         <AjaxTest />
       </div>
       

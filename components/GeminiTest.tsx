@@ -2,6 +2,7 @@
 
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
 
+// 成功時には diagnosis、失敗時には error などが入る。項目名の後ろの ? は、その項目がない場合もあるという意味。
 interface GeminiResponse {
   diagnosis?: GameDiagnosis;
   error?: string;
@@ -29,6 +30,7 @@ export interface RecommendedGame {
   reason: string;
 }
 
+// 画面が受け取る診断結果。recommendations は遊び方の提案、recommendedGames は具体的なゲームの一覧。
 export interface GameDiagnosis {
   playStyleScores: PlayStyleScore[];
   observedTrends: GameTrend[];
@@ -57,10 +59,14 @@ const recommendationCategoryLabels: Record<RecommendationCategory, string> = {
   new: '新作'
 };
 
+// ajax.tsx の handleSubmit が呼ぶ通信関数。下の GeminiTest は結果を表示するコンポーネント。
 export async function requestGameDiagnosis(games: GameForDiagnosis[]): Promise<GameDiagnosis> {
+  // [...games] で一覧をコピーし、プレイ時間が長い順に並べる。元の一覧の表示順は変わらない。
   const topGames = [...games]
     .sort((a, b) => b.playtime_forever - a.playtime_forever)
     .slice(0, 50);
+  // 例として 80 本所持していれば、上位 50 本の詳細・総数 80・全 80 本の ID を送る。
+  // 受け取り先は app/api/getGemini/route.tsx の POST。残り 30 本もおすすめから除くために全 ID が必要。
   const response = await fetch('/api/getGemini', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -72,6 +78,7 @@ export async function requestGameDiagnosis(games: GameForDiagnosis[]): Promise<G
   });
   const data: GeminiResponse = await response.json();
 
+  // HTTP エラーのときも、成功したのに診断がないときも、throw で handleSubmit の内側の catch に移る。
   if (!response.ok) {
     const details = data.details === undefined ? '' : `: ${JSON.stringify(data.details)}`;
     throw new Error(`${data.error ?? 'Gemini API request failed'}${details}`);
@@ -81,6 +88,7 @@ export async function requestGameDiagnosis(games: GameForDiagnosis[]): Promise<G
     throw new Error('Gemini API returned no diagnosis');
   }
 
+  // 応答の中から診断結果を取り出す。この戻り値が ajax.tsx の setDiagnosis に渡る。
   return data.diagnosis;
 }
 
@@ -99,6 +107,7 @@ const GeminiTest = ({ diagnosis, error, isLoading }: GeminiTestProps) => {
         </span>
       </header>
 
+      {/* 例えば isLoading が true の間だけ「分析しています」を表示する。結果が届くと下の diagnosis の部分が表示される。 */}
       {isLoading && (
         <div role="status" className="flex items-center gap-3 px-4 py-8 text-sm text-slate-600 sm:px-6">
           <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-blue-200 border-t-blue-700" />
@@ -139,6 +148,7 @@ const GeminiTest = ({ diagnosis, error, isLoading }: GeminiTestProps) => {
                     >
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart aria-hidden="true">
+                          {/* 1 つの傾向につき円を 1 つ描く。例えば 75% なら、色付きの 75 と灰色の 25 で 1 周になる。 */}
                           <Pie
                             data={[{ value: score.percentage }, { value: 100 - score.percentage }]}
                             dataKey="value"
@@ -223,6 +233,7 @@ const GeminiTest = ({ diagnosis, error, isLoading }: GeminiTestProps) => {
                 ウィジェットでストア情報を確認できます。
               </p>
             </div>
+            {/* 診断に成功しても、おすすめの選出だけ失敗することがある。その場合はこの欄に理由を表示する。 */}
             {diagnosis.recommendationError && (
               <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
                 {diagnosis.recommendationError}
@@ -251,6 +262,7 @@ const GeminiTest = ({ diagnosis, error, isLoading }: GeminiTestProps) => {
                       </div>
                       <p className="mt-3 text-sm leading-relaxed text-slate-600">{game.reason}</p>
                     </div>
+                    {/* 横幅が狭い画面ではリンクを表示し、Tailwind の md 以上では埋め込みウィジェットに切り替える。 */}
                     <a
                       href={`https://store.steampowered.com/app/${game.appid}/?l=japanese&cc=jp`}
                       target="_blank"

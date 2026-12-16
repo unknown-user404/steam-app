@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+// この関数の URL は /api/getMembers。トップページの ajax.tsx は同様の処理を行う /api/getSteam を呼ぶ。
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const id = searchParams.get('id')

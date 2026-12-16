@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+// まず下の POST 関数を ①〜⑥ の順に読む。途中で呼び出す関数は、このファイルの前半にある。
 export const dynamic = 'force-dynamic'
 
 interface GameForDiagnosis {
@@ -19,6 +20,7 @@ interface PlayStyleScore {
   percentage: number
 }
 
+// ここでは Gemini が返す診断本体の型を定義する。画面用の GameDiagnosis には最後におすすめの情報も加わる。
 interface GameDiagnosis {
   playStyleScores: PlayStyleScore[]
   observedTrends: GameTrend[]
@@ -39,14 +41,17 @@ interface RecommendedGame extends SteamGameCandidate {
   reason: string
 }
 
+// unknown は中身が未確認の値。まず null 以外のオブジェクトかを調べ、各項目の型は呼び出し元で確認する。
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+// 「所持ゲーム」を取得する getSteam とは別に、ここではストアの特集から未所持の候補を探す。
 async function getSteamGameCandidates(ownedAppIds: Set<number>): Promise<SteamGameCandidate[]> {
   const url = new URL('https://store.steampowered.com/api/featuredcategories')
   url.search = new URLSearchParams({ cc: 'jp', l: 'japanese' }).toString()
 
+  // 特集は入れ替わるため毎回取得する。8 秒で打ち切った場合も、呼び出し元で診断は続ける。
   const response = await fetch(url, {
     cache: 'no-store',
     signal: AbortSignal.timeout(8000)
@@ -60,17 +65,20 @@ async function getSteamGameCandidates(ownedAppIds: Set<number>): Promise<SteamGa
     throw new Error('Steam featured games response was invalid')
   }
 
+  // 左が Steam の応答にある項目名、右がこのアプリで使う分類名。
   const categories: Array<[string, RecommendationCategory]> = [
     ['specials', 'sale'],
     ['new_releases', 'new'],
     ['top_sellers', 'popular']
   ]
+  // 同じゲームが「セール」と「売上上位」に出たら、appid をキーにして 1 本にまとめ、両方の分類を残す。
   const candidates = new Map<number, SteamGameCandidate>()
 
   for (const [sectionName, category] of categories) {
     const section = data[sectionName]
     if (!isRecord(section) || !Array.isArray(section.items)) continue
 
+    // 各特集の先頭 20 件を調べ、情報が不完全な項目や所持済みのゲームは continue で飛ばす。
     for (const item of section.items.slice(0, 20)) {
       if (
         !isRecord(item) ||
@@ -83,6 +91,7 @@ async function getSteamGameCandidates(ownedAppIds: Set<number>): Promise<SteamGa
         ownedAppIds.has(item.id)
       ) continue
 
+      // 割引率が確認できない場合は null にする。セール枠から採用するには値引き中であることも確認する。
       const discountPercent =
         typeof item.discount_percent === 'number' &&
         Number.isInteger(item.discount_percent) &&
@@ -110,6 +119,7 @@ async function getSteamGameCandidates(ownedAppIds: Set<number>): Promise<SteamGa
   return Array.from(candidates.values())
 }
 
+// Gemini が選んだ 3 本を Steam の候補と照合する。重複や候補外の ID が 1 件でもあれば、選出全体を無効（null）にする。
 function resolveRecommendedGames(
   value: unknown,
   candidates: SteamGameCandidate[],
@@ -117,6 +127,7 @@ function resolveRecommendedGames(
 ): RecommendedGame[] | null {
   if (!Array.isArray(value) || value.length !== 3) return null
 
+  // Map は ID から元の候補を探すため、Set は同じ ID が 2 回選ばれていないか調べるために使う。
   const candidatesById = new Map(candidates.map((candidate) => [candidate.appid, candidate]))
   const seenAppIds = new Set<number>()
   const recommendations: RecommendedGame[] = []
@@ -136,12 +147,15 @@ function resolveRecommendedGames(
     if (!candidate) return null
 
     seenAppIds.add(item.appid)
+    // 名前や割引率は Steam の情報を使い、Gemini の回答からは推薦理由を加える。
     recommendations.push({ ...candidate, reason: item.reason.trim().slice(0, 400) })
   }
 
   return recommendations
 }
 
+// JSON として読めても、画面に必要な項目が揃っているとは限らない。
+// この関数が true を返した後は、TypeScript も value を GameDiagnosis として扱える。
 function isGameDiagnosis(value: unknown): value is GameDiagnosis {
   if (typeof value !== 'object' || value === null) return false
   if (
@@ -151,6 +165,7 @@ function isGameDiagnosis(value: unknown): value is GameDiagnosis {
     !('recommendations' in value)
   ) return false
 
+  // every は配列の全要素が条件を満たすかを調べる。例えばスコアは 3 件すべてが 0〜100 の整数を持つ必要がある。
   return (
     Array.isArray(value.playStyleScores) &&
     value.playStyleScores.length === 3 &&
@@ -184,6 +199,7 @@ function isGameDiagnosis(value: unknown): value is GameDiagnosis {
   )
 }
 
+// POST /api/getGemini の入口。ブラウザ側の requestGameDiagnosis が送った JSON をサーバーで受け取る。
 export async function POST(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY
 
@@ -191,6 +207,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'GEMINI_API_KEY is not configured' }, { status: 500 })
   }
 
+  // ① request.json() で、ブラウザが JSON.stringify で送った本文を読み取る。
+  // 画面を通さずに API を呼ぶこともできるため、ゲームの件数や型をサーバーでも確認する。
   const body: { games?: unknown; totalGameCount?: unknown; ownedAppIds?: unknown } = await request.json()
   if (
     !Array.isArray(body.games) ||
@@ -224,19 +242,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'ownedAppIds must contain valid IDs for all submitted games' }, { status: 400 })
   }
 
+  // ownedAppIds.has(id) で所持一覧にその ID があるかを確認する。
+  // 診断対象の ID が 1 つでも所持一覧に無ければ 400 を返す。おすすめを探すときは逆に所持済みの ID を除く。
   const ownedAppIds = new Set<number>(ownedAppIdsInput)
   if (!body.games.every((game) => ownedAppIds.has(game.appid))) {
     return NextResponse.json({ error: 'ownedAppIds must contain valid IDs for all submitted games' }, { status: 400 })
   }
 
+  // ② Gemini に渡すプレイ履歴はゲーム名と時間に絞る。
+  // 例として 95 分なら、60 で割ると約 1.583 時間。10 倍して四捨五入し、10 で割ると 1.6 時間になる。
   const games = body.games.map((game) => ({
     name: game.name.slice(0, 120),
     playtimeHours: Math.round(game.playtime_forever / 60 * 10) / 10
   }))
+  // 上位 50 本だけでは所持数が分からない。送られた総数が不正なときだけ、診断対象の本数で代用する。
   const totalGameCount =
     typeof body.totalGameCount === 'number' && Number.isInteger(body.totalGameCount) && body.totalGameCount >= games.length
       ? body.totalGameCount
       : games.length
+  // ③ Steam の特集から未所持のゲームを探す。取得に失敗しても理由を recommendationError に残し、診断は続ける。
   let candidates: SteamGameCandidate[] = []
   let recommendationError: string | null = null
 
@@ -250,7 +274,9 @@ export async function POST(request: Request) {
     recommendationError = 'Steamのセール・特集情報を取得できず、おすすめゲームを表示できませんでした。'
   }
 
+  // 候補が 3 本以上あるときだけ、Gemini への依頼文と回答形式の両方におすすめゲームを追加する。
   const canRecommend = candidates.length >= 3
+  // ④ プロンプト（Gemini への依頼文）を組み立て、最後に分析対象のデータを付ける。
   const promptParts = [
     '以下はSteamで所持しているゲームのうち、プレイ時間が長い順の一覧です。',
     `所持ゲーム数: ${totalGameCount}`,
@@ -290,6 +316,8 @@ export async function POST(request: Request) {
   }))
 
   const prompt = promptParts.join('\n')
+  // プロンプトで「何を答えるか」、スキーマで「どんな形の JSON で返すか」を伝える。
+  // 例えば percentage は整数（INTEGER）で、required に含めると必須項目になる。
   const responseSchemaProperties: Record<string, unknown> = {
     playStyleScores: {
       type: 'ARRAY',
@@ -340,6 +368,7 @@ export async function POST(request: Request) {
     requiredProperties.push('recommendedGames')
   }
 
+  // ここで Next.js のサーバーから Gemini に送信する。API キーを使うのはこの通信で、ブラウザには渡さない。
   const response = await fetch(
     'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
     {
@@ -366,6 +395,7 @@ export async function POST(request: Request) {
     }
   )
 
+  // ⑤ response.json() で読み取るのは応答全体。その中の診断結果はまだ文字列なので、下で JSON.parse が必要になる。
   const data = await response.json()
   console.log(data)
 
@@ -376,6 +406,8 @@ export async function POST(request: Request) {
     )
   }
 
+  // data.candidates は Gemini の回答候補。上の candidates（Steam のゲーム候補）とは別の配列。
+  // 各回答の parts から文章を取り出し、flatMap で 1 つの配列にまとめてから改行でつなぐ。
   const diagnosisText = data.candidates
     ?.flatMap((candidate: { content?: { parts?: Array<{ text?: string }> } }) =>
       candidate.content?.parts?.map((part) => part.text ?? '') ?? []
@@ -387,6 +419,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Gemini API returned no diagnosis' }, { status: 502 })
   }
 
+  // 文字列を JSON として読めない場合と、読めても isGameDiagnosis の検査に通らない場合は、どちらも 502 を返す。
   let diagnosis: unknown
   try {
     diagnosis = JSON.parse(diagnosisText)
@@ -398,6 +431,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Gemini API returned an unexpected diagnosis format' }, { status: 502 })
   }
 
+  // ⑥ 診断本体の検証は完了。ここからはおすすめだけを調べ、選出に失敗しても診断本体は返す。
   const recommendedGames = canRecommend
     ? resolveRecommendedGames(
         isRecord(diagnosis) ? diagnosis.recommendedGames : undefined,
@@ -410,6 +444,8 @@ export async function POST(request: Request) {
     recommendationError = 'おすすめゲームを正しく選出できませんでした。時間をおいて再度お試しください。'
   }
 
+  // ...diagnosis で診断の各項目をコピーし、recommendedGames を検証済みの一覧で上書きする。
+  // 選出に失敗しても ?? [] で空配列を返すので、GeminiTest.tsx では常に .length で件数を調べられる。
   return NextResponse.json({
     diagnosis: {
       ...diagnosis,

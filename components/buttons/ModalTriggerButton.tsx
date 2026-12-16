@@ -5,6 +5,8 @@ import type {
   MouseEventHandler,
 } from 'react';
 
+// フォーム内に置いても送信しないよう、下で type="button" に固定する。
+// Omit で type を除いておくと、呼び出し側が type を指定したときに TypeScript が知らせてくれる。
 type ModalTriggerButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   'type'
@@ -12,6 +14,7 @@ type ModalTriggerButtonProps = Omit<
   onClick: MouseEventHandler<HTMLButtonElement>;
 };
 
+// ボタンの文言は children に入り、親が渡した onClick などの残りの属性は ...props で button に引き継ぐ。
 export default function ModalTriggerButton({
   children,
   className,

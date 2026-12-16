@@ -29,22 +29,28 @@ export default function Modal({
   ariaLabel = 'ダイアログ',
 }: ModalProps) {
   const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
+  // useRef は描画をまたいで値を覚えておく。下の ref={dialogRef} でダイアログと結び付け、
+  // dialogRef.current?.focus() でキーボードの操作先をダイアログに移す。
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    // Access the portal target only after the component mounts in the browser.
+    // 初回の HTML をサーバーで作るときは document がない。ブラウザで表示された後に動く useEffect で取得する。
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPortalRoot(document.body);
   }, []);
 
   useEffect(() => {
+    // 親が新しい onClose を渡しても、キー操作の登録をやり直さず最新の関数を呼べるようにする。
     onCloseRef.current = onClose;
   }, [onClose]);
 
   useEffect(() => {
+    // 末尾の [isOpen, portalRoot] のどちらかが変わると、この処理をやり直す。
+    // モーダルが開き、表示先の body も用意できたときだけキー操作を登録する。
     if (!isOpen || !portalRoot) return;
 
+    // 閉じたときに元の操作位置に戻れるよう、フォーカス中の要素と背景のスクロール設定を覚えておく。
     const previousActiveElement =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
@@ -65,6 +71,7 @@ export default function Modal({
       const dialog = dialogRef.current;
       if (!dialog) return;
 
+      // 説明文の読み込み後にリンクが増えることもあるため、Tab が押された時点で移動先を調べる。
       const focusableElements = Array.from(
         dialog.querySelectorAll<HTMLElement>(focusableSelector),
       ).filter(
@@ -79,6 +86,7 @@ export default function Modal({
         return;
       }
 
+      // 最後で Tab を押したら先頭へ、先頭で Shift + Tab を押したら最後へ戻し、背景への移動を防ぐ。
       const firstElement = focusableElements[0];
       const lastElement = focusableElements[focusableElements.length - 1];
       const activeElement = document.activeElement;
@@ -102,6 +110,7 @@ export default function Modal({
 
     document.addEventListener('keydown', handleKeyDown);
 
+    // 閉じるときに React がこの関数を呼ぶ。キー操作の登録を解除し、スクロールとフォーカスを開く前に戻す。
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
@@ -112,11 +121,13 @@ export default function Modal({
   if (!isOpen || !portalRoot) return null;
 
   const handleOverlayClick = (event: MouseEvent<HTMLDivElement>) => {
+    // 本文のクリックも背景まで伝わるので、クリック元（target）が背景自身（currentTarget）のときだけ閉じる。
     if (event.target === event.currentTarget) {
       onCloseRef.current();
     }
   };
 
+  // React 上では ModalExample の子のまま、実際の HTML は body 直下に置き、親要素の表示範囲に縛られないようにする。
   return createPortal(
     <div
       className="fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-black/60 p-4"
